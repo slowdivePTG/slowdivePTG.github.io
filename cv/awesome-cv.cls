@@ -720,8 +720,8 @@
 % Usage: \cvsubpub{<author>}{<href>}{<title>}{<journal>}
 \newcommand*{\cvsubpub}[5]{%
   \ifempty{#2}
-	{{#1}, \href{#3}{{#4}}, {\itshape #5}}
-  {{#1} (incl. {#2}), \href{#3}{{#4}}, {\itshape #5}}%
+	{{#1}, \ifempty{#4}{\href{#3}{\itshape #5}}{\href{#3}{{#4}}, {\itshape #5}}}
+  {{#1} (incl. {#2}), \ifempty{#4}{\href{#3}{\itshape #5}}{\href{#3}{{#4}}, {\itshape #5}}}%
 }
 
 % Define an environment for cvreferences

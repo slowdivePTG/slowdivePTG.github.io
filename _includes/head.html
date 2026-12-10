@@ -41,4 +41,22 @@
             }
         })();
     </script>
+
+    <script>
+        // True when the page is a local preview, e.g. `jekyll serve` on
+        // http://127.0.0.1:4000. Such visits must never reach the visitor map:
+        // the browser still calls the tracking API from the public internet, so
+        // the server sees the developer's public IP and cannot tell on its own.
+        window.isLocalPreview = function () {
+            var host = window.location.hostname;
+            return (
+                window.location.protocol === "file:" ||
+                host === "localhost" ||
+                host === "::1" ||
+                host === "[::1]" ||
+                host === "0.0.0.0" ||
+                /^127(\.\d{1,3}){3}$/.test(host)
+            );
+        };
+    </script>
 </head>

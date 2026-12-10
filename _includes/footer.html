@@ -143,15 +143,24 @@
             params.set("lang", navigator.language);
             params.set("path", window.location.pathname);
             if (document.referrer) params.set("ref", document.referrer);
-            fetch("https://visitor-mapper.onrender.com/api/track?" + params, {
-                method: "GET", mode: "cors", cache: "no-store", signal: controller.signal
-            })
+
+            // A local preview still shows the live map, but is never recorded.
+            const localPreview = window.isLocalPreview();
+            const tracking = localPreview
+                ? Promise.resolve({ ok: true })
+                : fetch("https://visitor-mapper.onrender.com/api/track?" + params, {
+                      method: "GET", mode: "cors", cache: "no-store", signal: controller.signal
+                  });
+
+            tracking
                 .then((response) => {
                     clearTimeout(timeoutId);
                     if (response.ok) {
                         iframe.src = `https://visitor-mapper.onrender.com/map?theme=${getCurrentTheme()}`;
                         isLive = true;
-                        console.log("Live visitor map feed connected.");
+                        console.log(localPreview
+                            ? "Local preview: visitor map shown without tracking."
+                            : "Live visitor map feed connected.");
                     } else {
                         throw new Error("Network response was not ok.");
                     }

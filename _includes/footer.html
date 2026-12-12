@@ -132,10 +132,53 @@
             attributeFilter: ["data-theme"],
         });
 
-        function bootLiveMap() {
-            if (isLive) return;
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 500);
+        const LIVE_MAP_BASE = "https://visitor-mapper.onrender.com";
+
+        function liveMapUrl() {
+            return `${LIVE_MAP_BASE}/map?theme=${getCurrentTheme()}`;
+        }
+
+        function cachedMapUrl() {
+            return `/assets/cached-visitor-map.html?theme=${getCurrentTheme()}`;
+        }
+
+        function showCachedMap(reason) {
+            if (isCachedLoaded) return;
+            isCachedLoaded = true;
+            console.warn("Visitor map: showing archival map.", reason);
+            iframe.src = cachedMapUrl();
+        }
+
+        // The map service answers GET only (HEAD is rejected with 405), so probe
+        // with GET and drop the body as soon as the headers arrive.
+        function probeLiveMap() {
+            return new Promise(function (resolve) {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(function () {
+                    controller.abort();
+                    resolve(false);
+                }, 1200);
+                fetch(liveMapUrl(), {
+                    method: "GET", mode: "cors", cache: "no-store", signal: controller.signal
+                })
+                    .then(function (response) {
+                        clearTimeout(timeoutId);
+                        if (response.body) {
+                            response.body.cancel().catch(function () {});
+                        }
+                        resolve(response.ok);
+                    })
+                    .catch(function () {
+                        clearTimeout(timeoutId);
+                        resolve(false);
+                    });
+            });
+        }
+
+        // Tracks the visit and reports whether the service answered. A local
+        // preview is never recorded and never counts as proof the service is up.
+        function trackVisit() {
+            if (window.isLocalPreview()) return Promise.resolve(false);
             var params = new URLSearchParams();
             if (navigator.webdriver) params.set("wd", "1");
             params.set("sw", screen.width);
@@ -143,37 +186,42 @@
             params.set("lang", navigator.language);
             params.set("path", window.location.pathname);
             if (document.referrer) params.set("ref", document.referrer);
-
-            // A local preview still shows the live map, but is never recorded.
-            const localPreview = window.isLocalPreview();
-            const tracking = localPreview
-                ? Promise.resolve({ ok: true })
-                : fetch("https://visitor-mapper.onrender.com/api/track?" + params, {
-                      method: "GET", mode: "cors", cache: "no-store", signal: controller.signal
-                  });
-
-            tracking
-                .then((response) => {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(function () {
+                controller.abort();
+            }, 800);
+            return fetch(LIVE_MAP_BASE + "/api/track?" + params, {
+                method: "GET", mode: "cors", cache: "no-store", signal: controller.signal
+            })
+                .then(function (response) {
                     clearTimeout(timeoutId);
-                    if (response.ok) {
-                        iframe.src = `https://visitor-mapper.onrender.com/map?theme=${getCurrentTheme()}`;
-                        isLive = true;
-                        console.log(localPreview
-                            ? "Local preview: visitor map shown without tracking."
-                            : "Live visitor map feed connected.");
-                    } else {
-                        throw new Error("Network response was not ok.");
-                    }
+                    return response.ok;
                 })
-                .catch((error) => {
+                .catch(function () {
                     clearTimeout(timeoutId);
-                    if (!isCachedLoaded) {
-                        console.error("Live map feed offline, falling back to archival visitor map.", error);
-                        iframe.src = `/assets/cached-visitor-map.html?theme=${getCurrentTheme()}`;
-                        isCachedLoaded = true;
-                    }
-                    setTimeout(bootLiveMap, 5000);
+                    return false;
                 });
+        }
+
+        function bootLiveMap() {
+            if (isLive) return;
+            // Production already has to call the tracking endpoint, and a reply
+            // proves the service is awake. A local preview must not record a
+            // visit, so it probes the map endpoint instead.
+            const localPreview = window.isLocalPreview();
+            const awake = localPreview ? probeLiveMap() : trackVisit();
+            awake.then(function (ok) {
+                if (ok) {
+                    isLive = true;
+                    iframe.src = liveMapUrl();
+                    console.log("Visitor map: live feed connected.");
+                    return;
+                }
+                showCachedMap(localPreview
+                    ? "local preview: map service did not answer within 1.2s"
+                    : "tracking did not answer within 0.8s");
+                setTimeout(bootLiveMap, 5000);
+            });
         }
         bootLiveMap();
 

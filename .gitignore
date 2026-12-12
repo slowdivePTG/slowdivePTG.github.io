@@ -184,6 +184,9 @@ cv/*.fls
 cv/*.log
 orcid-ID.png
 
+# Generated dump of the publication records (rebuild with cv/build_publications.py)
+cv/publications.json
+
 # Keep these LaTeX class files as they're needed
 # *.cls (commented out - you need awesome-cv.cls)
 # *.bst (commented out - might be needed for bibliography)
@@ -193,6 +196,8 @@ temp/
 
 # My own visitor mapper
 *_map/
+# ...but the citation map source is tracked (see citation_map/.gitignore)
+!citation_map/
 
 # AI/agents
 .codegraph/

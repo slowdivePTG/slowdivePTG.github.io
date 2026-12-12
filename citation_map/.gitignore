@@ -1,0 +1,18 @@
+# Secrets
+.env
+
+# Local paper cache, rebuilt from ADS on every run
+papers.db
+*.db
+
+# Scratch space: downloaded arXiv pages and one-off scripts
+temp/
+
+# Virtualenv
+.venv/
+
+# Python / OS / build noise
+__pycache__/
+*.py[cod]
+.DS_Store
+.jekyll-cache/

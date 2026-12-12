@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "style-fingerprint": {
+      "source": "noah-1106/Skills_Repo",
+      "commit": "36b71c590f58b700fcd00a9bb99a935da02152b2",
+      "sourceType": "github",
+      "skillPath": "skills/style_fingerprint/SKILL.md",
+      "computedHash": "94799d8711e17181a18c4b025f0bc3ed4a41f286ed06a5f053cd0f2793c357d9"
+    }
+  }
+}

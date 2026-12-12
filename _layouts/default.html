@@ -5,7 +5,7 @@ layout: compress
 <html lang="{% if page.language %}{{ page.language | downcase }}{% else %}{{ site.language | downcase }}{% endif %}">
 {% include head.html %}
 
-<body class="home-template">
+<body class="home-template{% if page.cards == false %} no-card-sections{% endif %}">
     <div class="site-wrapper">
         {{ content }}
         {% if page.url != "/" %}

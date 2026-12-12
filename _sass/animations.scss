@@ -23,11 +23,11 @@
 // Enhanced card floating effect (subtle)
 .md-card {
     animation: float 8s ease-in-out infinite;
-    
+
     &:nth-child(odd) {
         animation-delay: -4s;
     }
-    
+
     &:hover {
         animation-play-state: paused;
     }
@@ -38,11 +38,11 @@ button, a, .md-card {
     transition: all 0.3s ease;
 }
 
-// Enhanced image hover effects
+// Enhanced image hover effects (badges are small inline labels, not content)
 img {
     transition: all 0.3s ease;
-    
-    &:hover {
+
+    &:not(.badge):hover {
         transform: scale(1.02);
         filter: brightness(1.05) contrast(1.05);
     }

@@ -1,0 +1,155 @@
+// Layout primitives shared by the content pages in _pages/.
+//
+// Those pages opt out of the runtime card wrapping with `cards: false`, so the
+// structure has to come from the markup and these rules: one section label per
+// group, then one row per item.
+
+// Content heading on a card-free page: the site's normal h2 typography, spaced
+// like a section break and underlined so the sections separate at a glance.
+// Width and centring come from the shared .post-content rules, so only the
+// vertical rhythm and the rule are set here.
+.post-content > h2.content-heading {
+    margin-top: 3.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-hr);
+}
+
+.post-content > h2.content-heading:first-child {
+    margin-top: 0;
+}
+
+// Section label: the only heading used to group a page's content.
+.post-content > h2.section-label {
+    width: auto;
+    max-width: 800px;
+    margin: 4.5rem auto 0.5rem auto;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-hr);
+    font-size: 1.5rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--color-text-normal);
+}
+
+.post-content > h2.section-label:first-child {
+    margin-top: 0;
+}
+
+// --- Talks (/talk) -------------------------------------------------------
+
+.talk-list {
+    width: 80%;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+    word-wrap: break-word;
+}
+
+.talk {
+    padding: 1.6rem 0;
+}
+
+.talk:first-child {
+    padding-top: 0.2rem;
+}
+
+// Rule under the deck title, matching the content headings on /about.
+.talk-title {
+    margin: 0 0 0.9rem 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-hr);
+    font-size: 1.9rem;
+    letter-spacing: 0;
+}
+
+.talk-slides {
+    margin-left: 0.6rem;
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+
+.talk-venues {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.talk-venues li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.2rem;
+    margin: 0;
+    padding: 0.4rem 0;
+    font-size: 1.5rem;
+    line-height: 1.5;
+}
+
+.talk-venues .venue-place {
+    color: var(--color-text-normal);
+    opacity: 0.65;
+    white-space: nowrap;
+}
+
+// --- Writings (/gallery) -------------------------------------------------
+
+.writing-list {
+    width: 80%;
+    max-width: 800px;
+    margin: 0 auto 3rem auto;
+    word-wrap: break-word;
+}
+
+.post-content a.writing-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.2rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--color-hr);
+    text-decoration: none;
+}
+
+.writing-list a.writing-row:first-child {
+    border-top: 0;
+}
+
+.writing-title {
+    font-size: 1.6rem;
+    color: var(--color-text-normal);
+}
+
+.writing-row:hover .writing-title {
+    color: var(--color-text-link-hover);
+}
+
+.writing-date {
+    font-size: 1.3rem;
+    color: var(--color-text-normal);
+    opacity: 0.6;
+    white-space: nowrap;
+}
+
+// --- Narrow screens ------------------------------------------------------
+
+@media (max-width: 780px) {
+    .talk-list,
+    .writing-list {
+        width: 90%;
+    }
+
+    .talk-venues li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.1rem;
+    }
+
+    .writing-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+    }
+}

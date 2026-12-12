@@ -638,7 +638,9 @@ def _process_collaborator_affiliations(paper, is_first_author, cursor):
         if not _cached_aff_valid(cursor, bibcode, 'collaborator'):
             if DEBUG:
                 print(f"\n  [debug] {bibcode}: discarding invalid cached {old_source} affiliation(s)")
-        elif old_source == 'ads' and _ads_has_valid_aff(paper):
+        elif old_source == 'ads':
+            # The cache is authoritative here: _load_own_paper_affiliations only
+            # reads `aff` for papers whose ADS affiliation is not cached yet.
             return 'ads'
         elif old_source == 'arxiv' and not _ads_has_valid_aff(paper):
             return 'arxiv'
@@ -1224,6 +1226,13 @@ CITING_RETRIES = 4
 CITING_FIELDS = ('bibcode', 'title', 'identifier',
                  'date', 'pubdate', 'year', 'entry_date')
 
+# The own-paper query carries everything the collaborator map and the CV read.
+# 'aff' is left out for the same reason as above: it is the author-affiliation
+# join and costs about twenty seconds whatever the number of rows.
+OWN_PAPER_FIELDS = ('bibcode', 'title', 'author', 'identifier', 'bibstem',
+                    'volume', 'page', 'year', 'pubdate', 'doi',
+                    'citation_count', 'orcid_pub')
+
 REFERENCE_BATCH = 40
 AFFILIATION_BATCH = 40
 
@@ -1335,6 +1344,61 @@ def _load_citing_affiliations(citing_papers, cursor):
     return len(targets)
 
 
+def _load_own_paper_affiliations(my_papers, cursor):
+    """Attach ADS affiliations only to the own papers that still need them.
+
+    Reading `aff` for the whole library costs about twenty seconds on the
+    server, roughly the same as the entire citing-paper request, and the cost
+    barely moves with the row count. The main query therefore leaves it out and
+    the unsolved papers are read in one batched request; a run where every own
+    paper is already resolved from ADS or entered by hand skips it entirely.
+    """
+    cached = dict(cursor.execute(
+        "SELECT bibcode, MIN(source) FROM paper_institutes "
+        "WHERE category = 'collaborator' GROUP BY bibcode"))
+    manual = {row[0] for row in cursor.execute(
+        "SELECT bibcode FROM manual_affiliations WHERE category = 'collaborator'")}
+
+    targets = []
+    for paper in my_papers:
+        # `aff` was not selected; without this an attribute read would trigger
+        # one lazy request per paper.
+        paper.aff = None
+        if paper.bibcode in manual:
+            continue
+        if paper.bibcode in CO_FIRST_AUTHOR_INDEX:
+            # The co-first override re-derives its institutes on every run.
+            targets.append(paper)
+            continue
+        if (cached.get(paper.bibcode) == 'ads'
+                and _cached_aff_valid(cursor, paper.bibcode, 'collaborator')):
+            continue
+        targets.append(paper)
+
+    if not targets:
+        return 0
+
+    print(f"Reading ADS affiliations for {len(targets)} own paper(s)...")
+    for start in range(0, len(targets), AFFILIATION_BATCH):
+        chunk = targets[start:start + AFFILIATION_BATCH]
+        expression = 'bibcode:(' + ' OR '.join(p.bibcode for p in chunk) + ')'
+        rows = (Document.select('bibcode', 'aff')
+                .where(Document.raw(expression))
+                .order_by('bibcode')
+                .limit(len(chunk))
+                .all())
+        for row in rows:
+            row_aff = getattr(row, 'aff', None)
+            for paper in chunk:
+                if paper.bibcode == row.bibcode:
+                    paper.aff = row_aff
+        sys.stdout.write(
+            f"\rAffiliations {min(start + AFFILIATION_BATCH, len(targets))}/{len(targets)}...")
+        sys.stdout.flush()
+    print()
+    return len(targets)
+
+
 def _own_paper_signature(cursor):
     cursor.execute("SELECT value FROM meta WHERE key = 'own_paper_count'")
     row = cursor.fetchone()
@@ -1414,11 +1478,10 @@ def main():
     # ==========================================
     print("Fetching your own papers from SciX API...")
     # One request serves both the collaborator map and the CV below, so the
-    # bibliographic fields the CV needs are fetched here as well.
+    # bibliographic fields the CV needs are fetched here as well. `aff` is not
+    # among them: it is read below for the papers that still lack one.
     my_papers = list(
-        Document.select('bibcode', 'title', 'aff', 'author', 'identifier',
-                        'bibstem', 'volume', 'page', 'year', 'pubdate', 'doi',
-                        'citation_count', 'orcid_pub')
+        Document.select(*OWN_PAPER_FIELDS)
         .where(Document.raw(f'docs(library/{LIBRARY_ID})'))
     )
 
@@ -1431,6 +1494,9 @@ def main():
     collab_total = 0
     own_papers = {}
     manual_queue = []
+
+    _load_own_paper_affiliations(my_papers, cursor)
+
     for i, paper in enumerate(my_papers):
         sys.stdout.write(f"\rFetched {i+1} own papers...")
         sys.stdout.flush()
@@ -1440,7 +1506,12 @@ def main():
         aff_json = json.dumps(paper.aff) if paper.aff else None
         arxiv_id = _get_arxiv_id(paper)
         cursor.execute(
-            'INSERT OR REPLACE INTO papers (bibcode, title, affiliations, arxiv_id) VALUES (?, ?, ?, ?)',
+            'INSERT INTO papers (bibcode, title, affiliations, arxiv_id) '
+            'VALUES (?, ?, ?, ?) '
+            'ON CONFLICT(bibcode) DO UPDATE SET '
+            'title = excluded.title, '
+            'arxiv_id = excluded.arxiv_id, '
+            'affiliations = COALESCE(excluded.affiliations, papers.affiliations)',
             (paper.bibcode, title, aff_json, arxiv_id))
 
         is_first_author = (

@@ -1,5 +1,5 @@
 Chang:
-  profile: "The PDF version of my CV can be download at <a href='https://slowdiveptg.github.io/cv/resume_cv.pdf' target='_blank'>here</a>."
+  profile: "The PDF version of my CV is available <a href='https://slowdiveptg.github.io/cv/resume_cv.pdf' target='_blank'>here</a>."
   education:
     - time: "09.2021 - 06.2026"
       location: "Northwestern University"
@@ -11,6 +11,10 @@ Chang:
       location: "Peking University"
       description: "BSc (Hons)"
   employment:
+    - time: "10.2026 - Present"
+      location: "Oxford, UK"
+      company: "University of Oxford"
+      position: "Hintze Fellow"
     - time: "09.2021 - 06.2026"
       location: "Evanston, IL, US"
       company: "Northwestern University"

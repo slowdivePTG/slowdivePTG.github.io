@@ -201,3 +201,6 @@ temp/
 
 # AI/agents
 .codegraph/
+
+# Personal documents kept local only
+cv/.Personal Statement.tex

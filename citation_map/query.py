@@ -1530,8 +1530,11 @@ def main():
 
     cursor.execute('SELECT COUNT(*) FROM paper_institutes WHERE category = ?', ('collaborator',))
     collab_total = cursor.fetchone()[0]
-    print(f"\nSuccessfully fetched {collab_total} collaborator affiliations "
-          f"(ADS: {collab_sources.get('ads', 0)}, manual: {collab_sources.get('manual', 0)}).")
+    print(f"\nSuccessfully fetched collaborator affiliations for "
+          f"{sum(collab_sources.values())} of {len(own_papers)} own papers "
+          f"(ADS: {collab_sources.get('ads', 0)}, arXiv: {collab_sources.get('arxiv', 0)}, "
+          f"manual: {collab_sources.get('manual', 0)}); "
+          f"{collab_total} institute row(s).")
 
     aliases, new_aliases = _rebuild_paper_aliases(cursor, own_papers)
     conn.commit()
@@ -1610,7 +1613,8 @@ def main():
     citing_non_duplicate = citing_fetched - filtered_duplicate_sources
     conn.commit()
     print(f"\nSuccessfully fetched affiliations for {citing_non_duplicate - citing_skipped} of {citing_non_duplicate} non-duplicate citing papers "
-          f"(ADS: {citing_sources.get('ads', 0)}, manual: {citing_sources.get('manual', 0)}).")
+          f"(ADS: {citing_sources.get('ads', 0)}, arXiv: {citing_sources.get('arxiv', 0)}, "
+          f"manual: {citing_sources.get('manual', 0)}).")
     if filtered_duplicate_sources:
         print(f"Filtered {filtered_duplicate_sources} duplicated arXiv citing sources with published ADS records.")
     if deleted_citation_rows or deleted_affiliation_rows:

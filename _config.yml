@@ -25,7 +25,27 @@ kramdown:
   syntax_highlighter_opts:
     disable: true
 include: ['_pages']
-exclude: [vendor, "developer-tools"]
+# Only web output belongs in _site. Source code, local databases and LaTeX
+# artefacts live in the repository but are never published.
+exclude:
+  - vendor
+  - developer-tools
+  - README.md
+  - LICENSE
+  - .venv
+  - citation_map
+  - visitor_map
+  - cv/build_publications.py
+  - cv/cv-sections
+  - cv/publications.json
+  - cv/fonts
+  - cv/*.tex
+  - cv/*.cls
+  - cv/*.sty
+  - cv/*.aux
+  - cv/*.log
+  - cv/*.out
+  - cv/*.synctex.gz
 plugins:
   - jekyll-mentions
   - jekyll-feed

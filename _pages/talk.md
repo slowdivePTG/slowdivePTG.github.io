@@ -10,7 +10,7 @@ cards:     false
 <div class="talk-list">
 
 <article class="talk">
-    <h3 class="talk-title">SN Ia Demographics: Early and Late-time Views<a class="talk-slides" href="https://github.com/slowdivePTG/slowdivePTG.github.io/releases/download/slides/SNIaPop_slides.pdf" target="_blank" rel="noopener">Slides &#8599;</a></h3>
+    <h3 class="talk-title">SN Ia Demographics: Early and Late-time Views<a class="talk-slides" href="https://docs.google.com/viewer?url=https%3A%2F%2Fgithub.com%2FslowdivePTG%2FslowdivePTG.github.io%2Freleases%2Fdownload%2Fslides%2FSNIaPop_slides.pdf" target="_blank" rel="noopener">Slides &#8599;</a></h3>
     <ul class="talk-venues">
         <li>Next Decade of Supernova Science<span class="venue-place">Kyoto, Japan &middot; Nov 2026</span></li>
         <li>ICESUN Workshop 2026: Type Ia Supernovae<span class="venue-place">Wenshan, China &middot; Apr 2026</span></li>
@@ -23,7 +23,7 @@ cards:     false
 </article>
 
 <article class="talk">
-    <h3 class="talk-title">SN Ia Weirdos: Double Detonations from Sub-Chandrasekhar-mass WDs<a class="talk-slides" href="https://github.com/slowdivePTG/slowdivePTG.github.io/releases/download/slides/DoubleDet_slides.pdf" target="_blank" rel="noopener">Slides &#8599;</a></h3>
+    <h3 class="talk-title">SN Ia Weirdos: Double Detonations from Sub-Chandrasekhar-mass WDs<a class="talk-slides" href="https://docs.google.com/viewer?url=https%3A%2F%2Fgithub.com%2FslowdivePTG%2FslowdivePTG.github.io%2Freleases%2Fdownload%2Fslides%2FDoubleDet_slides.pdf" target="_blank" rel="noopener">Slides &#8599;</a></h3>
     <ul class="talk-venues">
         <li>Rise_Time 2024<span class="venue-place">West Lafayette, IN, US &middot; Aug 2024</span></li>
         <li>243rd AAS Meeting<span class="venue-place">New Orleans, LA, US &middot; Jan 2024</span></li>
@@ -36,7 +36,7 @@ cards:     false
 </article>
 
 <article class="talk">
-    <h3 class="talk-title">Star–Galaxy Separation: Morphology and Spectral Decontamination<a class="talk-slides" href="https://github.com/slowdivePTG/slowdivePTG.github.io/releases/download/slides/StarGalaxy_slides.pdf" target="_blank" rel="noopener">Slides &#8599;</a></h3>
+    <h3 class="talk-title">Star–Galaxy Separation: Morphology and Spectral Decontamination<a class="talk-slides" href="https://docs.google.com/viewer?url=https%3A%2F%2Fgithub.com%2FslowdivePTG%2FslowdivePTG.github.io%2Freleases%2Fdownload%2Fslides%2FStarGalaxy_slides.pdf" target="_blank" rel="noopener">Slides &#8599;</a></h3>
     <ul class="talk-venues">
         <li>Open SkAI 2025<span class="venue-place">Chicago, IL, US &middot; Sep 2025</span></li>
         <li>CIERA Fellows at 15<span class="venue-place">Evanston, IL, US &middot; Aug 2025</span></li>

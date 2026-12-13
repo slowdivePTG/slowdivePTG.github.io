@@ -204,3 +204,6 @@ temp/
 
 # Personal documents kept local only
 cv/.Personal Statement.*
+
+# Slide decks are published as release assets, not in the repository
+assets/talk/

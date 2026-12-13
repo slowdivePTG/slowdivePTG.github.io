@@ -33,6 +33,7 @@ exclude:
   - README.md
   - LICENSE
   - .venv
+  - assets/talk
   - citation_map
   - visitor_map
   - cv/build_publications.py

@@ -1,0 +1,228 @@
+// Research page (/research).
+//
+// Content comes from _data/research.yml through _includes/research_card.html.
+// The page opts out of the runtime card wrapper with `cards: false`, so the card
+// shell lives in the include and only the layout is defined here.
+//
+// Geometry: the card is wide, the text column inside it is not. Equal left and
+// right padding centre the text block in the card; the finding numerals hang in
+// the left margin.
+
+.md-card.research-card {
+    --card-inset: 5.6rem; // distance from the card edge to the text column
+
+    // The site's .md-card is content-box, which puts the visible card wider than
+    // the section rules above it. Border-box keeps every 800px block aligned.
+    box-sizing: border-box;
+    padding: 4rem var(--card-inset) 0rem;
+
+    // cv.scss indents card titles by the old icon width; without the icon the
+    // title sits on the same left edge as the lead and the entries.
+    .title h2 {
+        padding-left: 0;
+    }
+
+    .content {
+        margin-left: 0;
+    }
+
+    .research-lead {
+        margin: 1.4rem 0 0;
+        font-size: 1.4rem;
+        line-height: 1.75;
+    }
+
+    .research-entries {
+        // general.scss sizes every `ol` to 80% of its container; the list here
+        // spans the full text column so the venue can sit on its right edge.
+        width: auto;
+        max-width: none;
+        list-style: none;
+        counter-reset: finding;
+        margin: 0.9rem 0 1.4rem;
+        padding: 0;
+    }
+
+    .research-entry {
+        counter-increment: finding;
+        position: relative;
+        margin: 0;
+        padding: 1.5rem 0 1.2rem;
+        border-top: 1px solid var(--color-card-border);
+    }
+
+    .research-entry:first-child {
+        border-top: 0;
+    }
+
+    // Numbered findings, hanging in the left margin so every line of text keeps
+    // the same left edge. `data-marker` overrides the counter for a two-part
+    // paper (I, II) where the sequence carries meaning.
+    .research-entry::before {
+        content: counter(finding, decimal-leading-zero);
+        position: absolute;
+        left: -2rem;
+        top: 1.65rem;
+        font-family: 'Open Sans', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1.6;
+        color: var(--color-text-subtle);
+    }
+
+    .research-entry[data-marker]::before {
+        content: attr(data-marker);
+    }
+
+    .entry-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+
+        h3 {
+            margin: 0;
+            // Heading typeface, body size: only the weight and family mark it as a title.
+            font-family: 'Open Sans', 'Hiragino Sans GB', 'Noto Sans SC', 'WenQuanYi Micro Hei', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            line-height: 1.45;
+        }
+    }
+
+    .entry-source {
+        flex: none;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 1.1rem;
+    }
+
+    // The single canonical link: the citation for published work, the arXiv
+    // identifier when the preprint is all there is.
+    .entry-venue {
+        font-family: 'Open Sans', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+        font-size: 1.15rem;
+        letter-spacing: 0.02em;
+        color: var(--color-accent);
+        text-decoration: none;
+        border-bottom: 1px solid var(--color-link-rule);
+        padding-bottom: 0.1rem;
+        white-space: nowrap;
+        transition: color 0.2s ease, border-color 0.2s ease;
+
+        &::after {
+            content: ' \2197';
+            font-size: 0.95rem;
+        }
+
+        &:hover {
+            color: var(--color-text-link-hover);
+            border-bottom-color: var(--color-text-link-hover);
+        }
+
+        &.is-preprint {
+            color: var(--color-text-subtle);
+            border-bottom-style: dotted;
+        }
+
+        &.is-preprint:hover {
+            color: var(--color-text-link-hover);
+        }
+    }
+
+    // The identifier stays readable without becoming a second click target.
+    .entry-arxiv {
+        font-family: 'Open Sans', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+        font-size: 1.1rem;
+        letter-spacing: 0.02em;
+        color: var(--color-text-subtle);
+        white-space: nowrap;
+    }
+
+    .entry-text {
+        margin: 0.55rem 0 0;
+        font-size: 1.4rem;
+        line-height: 1.75;
+    }
+
+    .entry-links {
+        margin: 0.8rem 0 0;
+        line-height: 1.6;
+    }
+
+    .entry-link {
+        font-family: 'Open Sans', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+        font-size: 1.1rem;
+        letter-spacing: 0.02em;
+        color: var(--color-text-subtle);
+        text-decoration: none;
+        border-bottom: 1px dotted var(--color-hr);
+
+        & + .entry-link {
+            margin-left: 1.2rem;
+        }
+
+        &:hover {
+            color: var(--color-text-link-hover);
+            border-bottom-color: currentColor;
+        }
+    }
+
+    .entry-adopted {
+        margin: 0.6rem 0 0;
+        font-family: 'Open Sans', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+        font-size: 1.1rem;
+        letter-spacing: 0.02em;
+        color: var(--color-text-subtle);
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 1px dotted var(--color-hr);
+
+            &:hover {
+                color: var(--color-text-link-hover);
+                border-bottom-color: currentColor;
+            }
+        }
+    }
+}
+
+// --- Narrow screens -------------------------------------------------------
+// The margin is too thin for hanging marginalia, so the icon and the numerals
+// step out and the text column keeps an even inset on both sides.
+
+@media (max-width: 780px) {
+    .md-card.research-card {
+        --card-inset: 3.2rem;
+
+        padding-left: var(--card-inset);
+
+        .content {
+            margin-left: 0;
+        }
+
+        .research-entry::before {
+            display: none;
+        }
+
+        .entry-head {
+            gap: 0.4rem;
+        }
+
+        .entry-source {
+            width: 100%;
+        }
+    }
+}
+
+@media (max-width: 500px) {
+    .md-card.research-card {
+        --card-inset: 2rem;
+
+        padding-left: var(--card-inset);
+    }
+}

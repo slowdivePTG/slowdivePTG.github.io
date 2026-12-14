@@ -1,4 +1,6 @@
-:root, :root[data-theme="light"] {
+:root {
+    color-scheme: light;
+
     // Catppuccin Latte (Light Mode)
     --color-bg: #eff1f5;
     --color-card-bg: #ffffff;
@@ -12,6 +14,7 @@
     
     --color-text-link: #4c4f69; // Neutral Dark Grey (Latte Text)
     --color-text-link-hover: #7287fd; // Lavender on hover
+    --color-nav-link-hover: #bcc0cc; // Same as --color-hr in light mode
     
     --color-hr: #bcc0cc;
     
@@ -35,9 +38,17 @@
     
     --light-green: #40a02b;
     --orangered: #d20f39;
+
+    // Muted text and accent for body content
+    --color-text-subtle: #999999;
+    --color-accent: #4e2a84;
+    --color-accent-faint: rgba(78, 42, 132, 0.05);
+    --color-link-rule: rgba(78, 42, 132, 0.3);
 }
 
 @mixin dark-mode-vars {
+    color-scheme: dark;
+
     // Catppuccin Mocha (Dark Mode)
     --color-bg: #1e1e2e;
     --color-card-bg: #313244;
@@ -51,6 +62,7 @@
     
     --color-text-link: #cdd6f4; // Neutral Light Grey (Mocha Text)
     --color-text-link-hover: #b4befe; // Lavender on hover
+    --color-nav-link-hover: #b4befe; // Readable against the dark background
     
     --color-hr: #45475a;
     
@@ -74,6 +86,12 @@
     
     --light-green: #a6e3a1;
     --orangered: #f38ba8;
+
+    // Muted text and accent for body content
+    --color-text-subtle: #9399b2;
+    --color-accent: #cba6f7;
+    --color-accent-faint: rgba(203, 166, 247, 0.08);
+    --color-link-rule: rgba(203, 166, 247, 0.4);
 }
 
 :root[data-theme="dark"] {
@@ -81,7 +99,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
+    :root:not([data-theme]) {
         @include dark-mode-vars;
     }
 }

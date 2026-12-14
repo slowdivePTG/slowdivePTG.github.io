@@ -9,25 +9,22 @@ title: Curriculum Vitae
 
 {% assign cv = site.data.cv[page.author] %}
 
-<div class="md-card shadow education">
-    <div class="title icon-user-tie">
-        <h2>Education</h2>
-    </div>
+<h2 class="cv-heading">Education<a class="cv-pdf" href="{{ '/cv/resume_cv.pdf' | absolute_url }}" target="_blank" rel="noopener" title="Download the CV as a PDF">PDF &#8599;</a></h2>
+
+<div class="timeline-container timeline-education">
     {% for entry in cv.education %}
-    <dl>
-        <dt class="time">{{entry.time}}</dt>
-        <dd class="education-entry">
-            <h3>{{entry.description}}</h3>
-            <span class="sep"> | </span>
-            <p>{{entry.location}}</p>
-        </dd>
-    </dl>
+    <div class="timeline-block">
+        <div class="marker"></div>
+        <div class="time">{{entry.time}}</div>
+        <div class="timeline-content">
+            <div class="time">{{entry.time}}</div>
+            <h3>{{entry.description}}<span class="education-place">&middot; {{entry.location}}</span></h3>
+        </div>
+    </div>
     {% endfor %}
 </div>
 
-<div class="content" style="display: none"></div>
-
-<h2 class="employment-heading">Research Experience</h2>
+<h2 class="cv-heading cv-break">Research Experience</h2>
 
 <div class="timeline-container">
     {% for employment in cv.employment %}
@@ -90,15 +87,7 @@ title: Curriculum Vitae
 </div>
 {% endfor %}-->
 
-<div class="content" style="display: none"></div>
-
-<h2 class="project-heading"></br>PDF Version</h2>
-<p>{{cv.profile}}</p>
-
 <!--<iframe
     src="//docs.google.com/viewer?url=https://slowdiveptg.github.io/cv/resume_cv.pdf?dl=0&amp;hl=en_US&amp;embedded=true"
     class="gde-frame" style="width:100%; height:800px; border: none;" scrolling="no">
 </iframe>-->
-
-<div class="content" style="display: none;">
-</div>

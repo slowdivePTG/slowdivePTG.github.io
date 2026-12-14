@@ -1,0 +1,143 @@
+# Content for /research. Rendered by _includes/research_card.html through the
+# Liquid loop in _pages/research.md.
+#
+# Each group is one h1 label on the page. Each card is one .md-card and holds a
+# single research thread, with the individual findings listed as entries.
+#
+# Entry keys:
+#   title     finding, not the paper title
+#   text      one or two sentences
+#   marker    optional list marker (default: 01, 02, ...)
+#   cite      citation of the published version, shown as the link text
+#   doi       DOI URL; the canonical link for a published entry
+#   arxiv     arXiv identifier; plain text for open journals, a link when needed
+#   free_copy true when the journal version is paywalled and the arXiv copy
+#             should be offered as a second link
+#   code      source repository
+#   adopted   external users of a tool, each { name, url }
+#   status    "preprint" when only the arXiv version exists
+
+groups:
+  - title: Type Ia Supernovae
+    cards:
+      - title: Early-time light curves of SNe Ia
+        lead: >-
+          The largest sample of early-time SN Ia light curves from ZTF DR2,
+          analyzed with a hierarchical Bayesian model to account for
+          heterogeneous data quality and observing cadences.
+        entries:
+          - title: A hierarchical Bayesian framework
+            marker: I
+            text: >-
+              Joint demographic inference across a heterogeneous SN Ia sample
+              yields unbiased population-level constraints on early-time
+              light-curve shapes and rise times.
+            arxiv: "2607.00075"
+            status: preprint
+
+          - title: Population parameters of one thousand ZTF SNe Ia
+            marker: II
+            text: >-
+              A bifurcation in the correlation between early-time light-curve
+              shape and full light-curve stretch points to multiple SN Ia
+              subpopulations with distinct early-time properties.
+            arxiv: "2607.00081"
+            status: preprint
+
+      - title: Double detonations from sub-Chandrasekhar-mass white dwarfs
+        lead: >-
+          Peculiar SNe Ia whose multi-wavelength observables reveal a diverse
+          population of helium-shell detonations atop sub-Chandrasekhar-mass
+          white dwarfs.
+        entries:
+          - title: SN 2022joj—an asymmetric explosion
+            text: >-
+              Dramatic red-to-blue color evolution on the rise, alongside
+              late-time observables, points to a viewing angle opposite the
+              ignition point of the helium-shell detonation.
+            cite: ApJ 958, 178 (2023)
+            doi: https://doi.org/10.3847/1538-4357/acffc9
+            arxiv: "2308.06319"
+
+          - title: SN 2020jgb—a thick helium shell
+            text: >-
+              Unusually red colors, strong blue line blanketing, and prominent
+              near-infrared helium absorption are best explained by a thick
+              (~0.1 solar mass) helium shell.
+            cite: ApJ 946, 83 (2023)
+            doi: https://doi.org/10.3847/1538-4357/acbb5e
+            arxiv: "2209.04463"
+
+  - title: Tidal Disruption Events
+    cards:
+      - title: Repeating partial TDEs
+        lead: >-
+          A star on a bound orbit around a supermassive black hole can survive a
+          series of grazing encounters. Combining hydrodynamic simulations with
+          observations of recurrent TDEs constrains nuclear stellar populations
+          and dynamics in distant galaxies.
+        entries:
+          - title: Evolution over multiple outbursts
+            text: >-
+              3D hydrodynamic simulations show that Sun-like stars lose
+              progressively more mass with each encounter and are ultimately
+              destined for complete disruption.
+            cite: ApJ 979, 40 (2025)
+            doi: https://doi.org/10.3847/1538-4357/ad9b0b
+            arxiv: "2406.01670"
+
+          - title: Lessons from ASASSN-14ko
+            text: >-
+              Eccentric TDEs produce significantly shorter-lived flares than
+              parabolic ones, while the steady flare amplitude in ASASSN-14ko
+              favors an evolved star on a grazing orbit.
+            cite: ApJ 944, 184 (2023)
+            doi: https://doi.org/10.3847/1538-4357/acafe1
+            arxiv: "2206.13494"
+
+          - title: The missing third flare
+            text: >-
+              TDE 2020vdq and TDE 2022dbl each exhibit exactly two flares. The
+              absent third flare most likely signals complete stellar disruption
+              during the second encounter, constraining the star's internal
+              structure and initial orbit.
+            arxiv: "2606.06578"
+            status: preprint
+
+  - title: Tools
+    cards:
+      - title: Software and catalogs for transient astronomy
+        lead: >-
+          Open-source tools built to enable real-time transient discovery and
+          follow-up.
+        entries:
+          - title: "LS-PSC: star-galaxy classification"
+            text: >-
+              An XGBoost classifier separating point sources from resolved
+              galaxies across the DESI Legacy Surveys. Scoring ~3 billion sources
+              more accurately than traditional morphological typing, the catalog
+              enables real-time extragalactic transient identification.
+            cite: PASP 137, 084501 (2025)
+            doi: https://doi.org/10.1088/1538-3873/adf7db
+            arxiv: "2505.17174"
+            free_copy: true
+            code: https://github.com/slowdivePTG/LS-PSC
+            adopted:
+              - name: LS4
+                url: http://ls4.org/
+              - name: 2DTS
+                url: https://www.wis-tns.org/astronotes/astronote/2025-84
+              - name: F4
+                url: https://sites.google.com/ucolick.org/f-4?pli=1
+
+          - title: "HostSub_GP: host-galaxy subtraction"
+            text: >-
+              A JAX framework that models galaxy light from archival imaging
+              using Gaussian processes, enabling precise background removal in
+              long-slit transient spectroscopy and substantially outperforming
+              traditional methods.
+            cite: PASP 138, 024503 (2026)
+            doi: https://doi.org/10.1088/1538-3873/ae3cc1
+            arxiv: "2508.15278"
+            free_copy: true
+            code: https://github.com/slowdivePTG/HostSub_GP

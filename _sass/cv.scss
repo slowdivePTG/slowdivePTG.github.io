@@ -58,16 +58,6 @@
         }
     }
 
-    dd.education-entry {
-        display: flex;
-        align-items: baseline;
-        gap: 0.4em;
-        padding-top: 0;
-
-        h3 { margin: 0; }
-        p { margin: 0; }
-    }
-
     .title {
         display: flex;
         align-items: baseline;
@@ -123,6 +113,27 @@
     // &:nth-child(4) { animation-delay: 0.4s; }
 }
 
+// Section headings (/cv). The shared .content-heading rule sits so close to the
+// text that it reads as an underline above a list, so the CV keeps the site h2
+// typography and separates sections with vertical space instead.
+
+.post-content > h2.cv-heading {
+    margin-top: 4.6rem;
+    margin-bottom: 1.2rem;
+}
+
+.post-content > h2.cv-heading:first-child {
+    margin-top: 0;
+}
+
+// Trailing action on a heading, matching the "Slides ↗" link on /talk.
+.cv-pdf {
+    margin-left: 0.6rem;
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
 
 .shadow {
     box-shadow: 0 4px 8px 0 rgba(0,0,0,.08), 0 6px 20px 0 rgba(0,0,0,.1);
@@ -130,37 +141,54 @@
 }
 
 .timeline-container {
-    width: 80%;
-    padding: 50px 0 0 0;
-    margin: 20px auto 50px auto;
-    position: relative;
+    --tl-gap: 0;
 
-    &:before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 10px;
-        margin-left: -1px;
-        width: 2px;
-        height: 100%;
-        background: var(--color-hr);
-        z-index: 1
-    }
+    width: 80%;
+    padding: 1.6rem 0 0 0;
+    margin: 0 auto 50px auto;
+    position: relative;
 }
 
 .timeline-block {
+    position: relative;
     display: flex;
     justify-content: space-between;
+    padding-bottom: var(--tl-gap);
 
+    // The rail is drawn block by block, from one marker centre to the next, so
+    // it starts at the first dot and stops at the last one instead of running
+    // past both ends of the timeline.
+    &:not(:first-child)::before {
+        content: '';
+        position: absolute;
+        left: 9px;
+        top: 0;
+        height: 1.2rem;
+        width: 2px;
+        background: var(--color-hr);
+        z-index: 0;
+    }
+
+    &:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        left: 9px;
+        top: 1.2rem;
+        bottom: 0;
+        width: 2px;
+        background: var(--color-hr);
+        z-index: 0;
+    }
 
     .marker {
+        position: relative;
+        z-index: 1;
         width: 16px;
         height: 16px;
         border-radius: 50%;
         border: 2px solid var(--color-bg);
         background: var(--color-cv-blue);
-        margin-top: 10px;
-        z-index: 9999
+        margin-top: 0.2rem;
     }
 }
 
@@ -246,15 +274,27 @@
 }
 
 
+// Education entries are a single line, so they sit closer together than the
+// employment blocks and keep the degree and institution on the same line.
+.timeline-education {
+    --tl-gap: 1rem;
+
+    .timeline-content h3 {
+        margin-bottom: 0;
+    }
+
+    .education-place {
+        margin-left: 0.5rem;
+    }
+}
+
 @media screen and (max-width: 768px) {
-    .timeline-container:before {
-        left: 8px;
-        width: 2px;
+    .timeline-container {
+        --tl-gap: 3rem;
     }
 
     .timeline-block {
         width: 100%;
-        margin-bottom: 30px;
     }
 }
 
@@ -271,7 +311,7 @@
 
 @media only print {
     .author-meta, .logo-readium,
-    .timeline-block > .time, .marker, .timeline-container:before, .go-to-top,
+    .timeline-block > .time, .marker, .timeline-block:before, .timeline-block:after, .go-to-top,
     .icon-briefcase, .site-footer {
         display: none !important;
     }
@@ -293,11 +333,11 @@
         margin: 0 auto;
     }
 
-    .employment-heading, .project-heading {
+    .cv-break {
         page-break-before: always;
     }
 
-    .md-card, .timeline-block, .education {
+    .md-card, .timeline-block {
         page-break-inside: avoid;
     }
 }

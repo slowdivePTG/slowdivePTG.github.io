@@ -40,7 +40,7 @@
         font-size: 19px;
         font-weight: normal;
         font-style: italic;
-        font-family: 'Merriweather', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Micro Hei', sans-serif;
+        font-family: 'Merriweather', 'Hiragino Sans GB', 'Noto Sans SC', 'WenQuanYi Micro Hei', sans-serif;
         color: var(--color-text-header);
     }
 }
@@ -403,8 +403,8 @@ ol,
         blockquote {
             margin: 20px 0;
             padding: 15px 20px;
-            background: rgba(78, 42, 132, 0.05);
-            border-left: 4px solid #4E2A84;
+            background: var(--color-accent-faint);
+            border-left: 4px solid var(--color-accent);
             border-radius: 0 8px 8px 0;
             
             p {
@@ -520,6 +520,6 @@ ol,
     color: var(--color-text-normal) !important;
     transition: color 0.3s ease;
     &:hover {
-        color: var(--color-hr) !important;
+        color: var(--color-nav-link-hover) !important;
     }
 }

@@ -13,12 +13,12 @@ cards:     false
     <h3 class="talk-title">SN Ia Demographics: Early and Late-time Views<a class="talk-slides" href="https://docs.google.com/viewer?url=https%3A%2F%2Fgithub.com%2FslowdivePTG%2FslowdivePTG.github.io%2Freleases%2Fdownload%2Fslides%2FSNIaPop_slides.pdf" target="_blank" rel="noopener">Slides &#8599;</a></h3>
     <ul class="talk-venues">
         <li>Next Decade of Supernova Science<span class="venue-place">Kyoto, Japan &middot; Nov 2026</span></li>
-        <li>ICESUN Workshop 2026: Type Ia Supernovae<span class="venue-place">Wenshan, China &middot; Apr 2026</span></li>
+        <li>ICESUN Workshop 2026<span class="venue-place">Wenshan, China &middot; Apr 2026</span></li>
         <li>MMT Science Symposium<span class="venue-place">Tucson, AZ, US &middot; Apr 2026</span></li>
         <li>247th AAS Meeting<span class="venue-place">Phoenix, AZ, US &middot; Jan 2026</span></li>
         <li>Keck Science Meeting<span class="venue-place">Los Angeles, CA, US &middot; Sep 2025</span></li>
         <li>One Hundred Years of Supernova Science<span class="venue-place">Saltsj&ouml;baden, Sweden &middot; Aug 2025</span></li>
-        <li>Cosmic Lighthouses: Astrophysical and Cosmological Challenges with Type Ia Supernovae<span class="venue-place">Cambridge, UK &middot; Jul 2025</span></li>
+        <li>Cosmic Lighthouses<span class="venue-place">Cambridge, UK &middot; Jul 2025</span></li>
     </ul>
 </article>
 
@@ -31,7 +31,6 @@ cards:     false
         <li>ZTF Science Meeting<span class="venue-place">Pasadena, CA, US &middot; Oct 2023</span></li>
         <li>Keck Science Meeting<span class="venue-place">Berkeley, CA, US &middot; Sep 2023</span></li>
         <li>SPOKEN-WERRD 2022 Symposium<span class="venue-place">Evanston, IL, US &middot; Nov 2022</span></li>
-        <li>ZTF Science Meeting<span class="venue-place">Evanston, IL, US &middot; Oct 2022</span></li>
     </ul>
 </article>
 

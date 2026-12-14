@@ -134,45 +134,6 @@
     margin-bottom: 20px;
 }
 
-.go-to-top {
-    background-image: url('../assets/arrow-up.png');
-    border-radius: 25px;
-    bottom: 30px; // Changed from top to bottom
-    right: 30px; // Changed from left positioning
-    width: 40px;
-    height: 40px;
-    position: fixed;
-    border: none;
-    display: none;
-    opacity: 0.8;
-    transition: all 0.3s;
-    background-size: 20px 20px;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-color: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    cursor: pointer;
-    z-index: 1000;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-
-    &.less-opacity {
-        opacity: 0.2;
-    }
-
-    &:hover {
-        opacity: 1;
-        background-color: rgba(255, 255, 255, 1);
-        transform: scale(1.1);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    &:focus {
-        outline: none;
-        opacity: 1;
-    }
-}
-
-
 // make the content center and given a width
 .post-list .post,
 .pagination,

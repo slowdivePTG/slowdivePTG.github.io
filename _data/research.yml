@@ -4,6 +4,17 @@
 # Each group is one h1 label on the page. Each card is one .md-card and holds a
 # single research thread, with the individual findings listed as entries.
 #
+# Card keys:
+#   title          thread name, shown as the card heading
+#   lead           one or two sentences framing the thread
+#   image          optional schematic, e.g. /assets/research/snia-early-time.png.
+#                  The card reserves a 4:3 plate beside the heading for it and
+#                  narrows its text column accordingly. Suggested size: 800x600
+#                  or any 4:3 image; wide images are letterboxed, not cropped.
+#   image_alt      alt text for the schematic
+#   image_caption  optional caption under the schematic
+#   entries        findings, see below
+#
 # Entry keys:
 #   title     finding, not the paper title
 #   text      one or two sentences

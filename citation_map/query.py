@@ -62,6 +62,12 @@ CO_FIRST_AUTHOR_INDEX = {
     '2026arXiv260606578H': 1,
 }
 
+# Invited review papers: every co-author counts as a collaborator too.
+# Keep in sync with INVITED_REVIEWS in cv/build_publications.py.
+INVITED_REVIEWS = {
+    '2026arXiv261224714B',
+}
+
 scixplorer.config.token = os.getenv('ADS_DEV_KEY')
 
 db_path = os.path.join(os.path.dirname(__file__), 'papers.db')
@@ -136,13 +142,6 @@ cursor.execute('''
         ads_update_date TEXT,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (citing_bibcode, cited_bibcode)
-    )
-''')
-cursor.execute('''
-    CREATE TABLE IF NOT EXISTS paper_aliases (
-        alias_bibcode TEXT PRIMARY KEY,
-        canonical_bibcode TEXT NOT NULL,
-        created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
 ''')
 for column, coltype in (
@@ -361,6 +360,7 @@ COUNTRY_BOUNDS = {
 
 MANUAL_GEOCODES = [
     ('marshall space flight center', 34.65083, -86.67278),
+    ('rochester institute of technology', 43.08267, -77.67293),
 ]
 
 
@@ -560,12 +560,17 @@ def _cached_aff_valid(cursor, bibcode, category):
 def _process_citing_affiliations(paper, cursor):
     bibcode = paper.bibcode
 
-    # A hand-entered affiliation is authoritative: no ADS or arXiv lookup, and
-    # the row is restored if an earlier run dropped it.
+    # A hand-entered affiliation is authoritative until ADS supplies a usable
+    # one; then the manual row is retired and the ADS affiliation takes over.
     manual = _find_manual_affiliation(cursor, bibcode, 'citing')
     if manual is not None:
-        _store_affiliations(cursor, bibcode, 'citing', _parse_manual_answer(manual), 'manual')
-        return 'manual'
+        if _ads_has_valid_aff(paper):
+            cursor.execute(
+                "DELETE FROM manual_affiliations WHERE bibcode = ? AND category = 'citing'",
+                (bibcode,))
+        else:
+            _store_affiliations(cursor, bibcode, 'citing', _parse_manual_answer(manual), 'manual')
+            return 'manual'
 
     cursor.execute('SELECT source FROM paper_institutes WHERE bibcode=? AND category=?', (bibcode, 'citing'))
     existing = cursor.fetchone()
@@ -618,16 +623,38 @@ def _process_citing_affiliations(paper, cursor):
     return None
 
 
+def _my_author_index(paper):
+    """Index of my name in the ADS author list, or None."""
+    author_parts = os.getenv('AUTHOR_NAME', '').strip().lower().split()
+    if not author_parts:
+        return None
+    for index, name in enumerate(paper.author or []):
+        if all(part in name.lower() for part in author_parts):
+            return index
+    return None
+
+
 def _process_collaborator_affiliations(paper, is_first_author, cursor):
     bibcode = paper.bibcode
     co_first_index = CO_FIRST_AUTHOR_INDEX.get(bibcode)
+    # Index of the author to leave out when every co-author counts: the
+    # co-first override, or an invited review's own position in the author list.
+    skip_index = co_first_index
+    if skip_index is None and bibcode in INVITED_REVIEWS:
+        skip_index = _my_author_index(paper)
 
-    # A hand-entered affiliation is authoritative and needs no lookup.
+    # A hand-entered affiliation is authoritative until ADS supplies a usable
+    # one; then the manual row is retired and the ADS affiliation takes over.
     manual = _find_manual_affiliation(cursor, bibcode, 'collaborator')
     if manual is not None:
-        _store_affiliations(cursor, bibcode, 'collaborator',
-                            _parse_manual_answer(manual), 'manual')
-        return 'manual'
+        if _ads_has_valid_aff(paper):
+            cursor.execute(
+                "DELETE FROM manual_affiliations WHERE bibcode = ? AND category = 'collaborator'",
+                (bibcode,))
+        else:
+            _store_affiliations(cursor, bibcode, 'collaborator',
+                                _parse_manual_answer(manual), 'manual')
+            return 'manual'
 
     cursor.execute('SELECT source FROM paper_institutes WHERE bibcode=? AND category=? LIMIT 1', (bibcode, 'collaborator'))
     existing = cursor.fetchone()
@@ -655,11 +682,11 @@ def _process_collaborator_affiliations(paper, is_first_author, cursor):
                 (bibcode, cleaned, 'collaborator', source))
 
     if paper.aff:
-        if co_first_index is not None:
-            # Co-first authorship: every author except me is a collaborator.
+        if skip_index is not None:
+            # Co-first authorship or an invited review: every author except me.
             added = set()
             for index, aff_str in enumerate(paper.aff):
-                if index == co_first_index:
+                if index == skip_index:
                     continue
                 store(clean_aff(html.unescape(aff_str).split(';')[0]), 'ads', added)
             if added:
@@ -691,10 +718,10 @@ def _process_collaborator_affiliations(paper, is_first_author, cursor):
     if arxiv_id:
         affs, _ = fetch_arxiv_affiliations(arxiv_id)
         if affs:
-            if co_first_index is not None:
+            if skip_index is not None:
                 added = set()
                 for index, aff_text in enumerate(affs):
-                    if index == co_first_index:
+                    if index == skip_index:
                         continue
                     store(clean_aff(aff_text) if aff_text else None, 'arxiv', added)
                 if added:
@@ -906,6 +933,22 @@ def _prune_stale_affiliations(cursor, valid_citing_bibcodes, valid_collaborator_
     return removed
 
 
+def _prune_stale_citation_records(cursor, valid_citing_bibcodes):
+    """Drop citation rows whose citing paper is no longer in the citing set.
+
+    citation_records also records which citing papers have had their references
+    read. A row kept for a citing paper that disappeared would make a later
+    reappearance look already-read, leaving its revised references uncaptured.
+    """
+    if not valid_citing_bibcodes:
+        return 0
+    placeholders = ','.join('?' for _ in valid_citing_bibcodes)
+    cursor.execute(
+        f'DELETE FROM citation_records WHERE citing_bibcode NOT IN ({placeholders})',
+        tuple(sorted(valid_citing_bibcodes)))
+    return cursor.rowcount
+
+
 def _prune_stale_manual_affiliations(cursor, valid_citing_bibcodes, own_bibcodes):
     removed = 0
     for category, valid in (('citing', valid_citing_bibcodes),
@@ -920,85 +963,14 @@ def _prune_stale_manual_affiliations(cursor, valid_citing_bibcodes, own_bibcodes
     return removed
 
 
-def _normalise_title(title):
-    return ' '.join((title or '').casefold().split()).rstrip('.')
-
-
-def _rebuild_paper_aliases(cursor, own_papers):
-    """Record which retired arXiv bibcode stands for which published paper.
-
-    ADS does not always merge an arXiv record with its published version -- the
-    published record can carry no arXiv identifier at all -- so the association
-    cannot be recovered once the arXiv entry leaves the library. It is captured
-    here while both are still present, by arXiv identifier and, where ADS left
-    them unlinked, by an unambiguous title match within the library.
-
-    Returns the alias map and the number of aliases recorded.
-    """
-    if not own_papers:
-        return {}, 0
-
-    placeholders = ','.join('?' for _ in own_papers)
-
-    # An alias is only useful while its published paper is in the library.
-    cursor.execute(
-        f'DELETE FROM paper_aliases WHERE canonical_bibcode NOT IN ({placeholders})',
-        tuple(own_papers))
-
-    cursor.execute(
-        f'SELECT bibcode, arxiv_id, title FROM papers WHERE bibcode IN ({placeholders})',
-        tuple(own_papers))
-
-    published = []
-    arxiv_entries = []
-    for bibcode, arxiv_id, title in cursor.fetchall():
-        (arxiv_entries if _is_arxiv_bibcode(bibcode) else published).append(
-            (bibcode, arxiv_id, title))
-
-    published_by_arxiv = {a: b for b, a, _ in published if a}
-
-    published_by_title = {}
-    ambiguous = set()
-    for bibcode, _, title in published:
-        key = _normalise_title(title)
-        if not key:
-            continue
-        if key in published_by_title:
-            ambiguous.add(key)
-        published_by_title[key] = bibcode
-    for key in ambiguous:
-        published_by_title.pop(key, None)
-
-    created_at = datetime.now(timezone.utc).isoformat(timespec='seconds')
-    recorded = 0
-    for bibcode, arxiv_id, title in arxiv_entries:
-        canonical = published_by_arxiv.get(arxiv_id) if arxiv_id else None
-        if not canonical:
-            canonical = published_by_title.get(_normalise_title(title))
-        if not canonical:
-            continue
-        cursor.execute(
-            'INSERT OR IGNORE INTO paper_aliases '
-            '(alias_bibcode, canonical_bibcode, created_at) VALUES (?, ?, ?)',
-            (bibcode, canonical, created_at))
-        recorded += cursor.rowcount
-
-    return _load_paper_aliases(cursor), recorded
-
-
-def _load_paper_aliases(cursor):
-    return dict(cursor.execute(
-        'SELECT alias_bibcode, canonical_bibcode FROM paper_aliases'))
-
-
-def _reconcile_cited_bibcodes(cursor, own_papers, aliases):
+def _reconcile_cited_bibcodes(cursor, own_papers):
     """Retire citation rows whose cited paper is no longer in the library.
 
     The library drops an arXiv entry once the published version is added, but
     the rows recorded against the old bibcode would otherwise survive and list
-    the same paper twice. Rows move to the canonical bibcode recorded in
-    paper_aliases. A retired bibcode with no alias is left alone and reported:
-    dropping it would lose a citation rather than a duplicate.
+    the same paper twice. Rows move to the published paper sharing the same
+    arXiv identifier. A retired bibcode with no such match is left alone and
+    reported: dropping it would lose a citation rather than a duplicate.
 
     Returns the number of rows moved, the number of duplicate rows dropped, and
     the retired bibcodes that were left in place.
@@ -1007,6 +979,17 @@ def _reconcile_cited_bibcodes(cursor, own_papers, aliases):
         return 0, 0, []
 
     placeholders = ','.join('?' for _ in own_papers)
+    cursor.execute(
+        f'''
+        SELECT p.arxiv_id, p.bibcode
+        FROM papers p
+        WHERE p.bibcode IN ({placeholders})
+          AND p.arxiv_id IS NOT NULL
+          AND p.bibcode NOT LIKE '%arXiv%'
+        ''',
+        tuple(own_papers))
+    published_by_arxiv = dict(cursor.fetchall())
+
     cursor.execute(
         f'SELECT DISTINCT cited_bibcode FROM citation_records '
         f'WHERE cited_bibcode NOT IN ({placeholders})',
@@ -1017,7 +1000,9 @@ def _reconcile_cited_bibcodes(cursor, own_papers, aliases):
     dropped = 0
     orphans = []
     for old_bibcode in retired:
-        new_bibcode = aliases.get(old_bibcode)
+        row = cursor.execute(
+            'SELECT arxiv_id FROM papers WHERE bibcode = ?', (old_bibcode,)).fetchone()
+        new_bibcode = published_by_arxiv.get(row[0]) if row and row[0] else None
         if new_bibcode is None:
             orphans.append(old_bibcode)
             continue
@@ -1061,13 +1046,10 @@ def _find_replaced_arxiv_source(paper, cited_bibcode, cursor):
     return cursor.fetchone()
 
 
-def _record_citation_pairs(paper, own_papers, cursor, aliases, references=None):
+def _record_citation_pairs(paper, own_papers, cursor, references=None):
     if references is None:
         references = getattr(paper, 'reference', None) or []
-    cited_bibcodes = sorted({
-        canonical for canonical in (aliases.get(ref, ref) for ref in references)
-        if canonical in own_papers
-    })
+    cited_bibcodes = sorted({ref for ref in references if ref in own_papers})
     new_records = 0
     replaced_source_records = 0
     citing_title = paper.title[0] if paper.title else None
@@ -1309,13 +1291,14 @@ def _load_citing_affiliations(citing_papers, cursor):
 
     Reading `aff` for every citing paper costs about two minutes on the server,
     while a solved paper returns from its cached row without ever touching the
-    field.
+    field. A paper with a manual affiliation is re-read too, so a new ADS
+    affiliation can retire the manual one.
     """
     known = dict(cursor.execute(
         "SELECT bibcode, MIN(source) FROM paper_institutes "
         "WHERE category = 'citing' GROUP BY bibcode"))
     targets = [paper for paper in citing_papers
-               if known.get(paper.bibcode) not in ('ads', 'manual')]
+               if known.get(paper.bibcode) != 'ads']
     for paper in citing_papers:
         paper.aff = None
     if not targets:
@@ -1350,22 +1333,19 @@ def _load_own_paper_affiliations(my_papers, cursor):
     Reading `aff` for the whole library costs about twenty seconds on the
     server, roughly the same as the entire citing-paper request, and the cost
     barely moves with the row count. The main query therefore leaves it out and
-    the unsolved papers are read in one batched request; a run where every own
-    paper is already resolved from ADS or entered by hand skips it entirely.
+    the unsolved papers are read in one batched request. A paper with a manual
+    affiliation is read as well, so a new ADS affiliation can retire the manual
+    one.
     """
     cached = dict(cursor.execute(
         "SELECT bibcode, MIN(source) FROM paper_institutes "
         "WHERE category = 'collaborator' GROUP BY bibcode"))
-    manual = {row[0] for row in cursor.execute(
-        "SELECT bibcode FROM manual_affiliations WHERE category = 'collaborator'")}
 
     targets = []
     for paper in my_papers:
         # `aff` was not selected; without this an attribute read would trigger
         # one lazy request per paper.
         paper.aff = None
-        if paper.bibcode in manual:
-            continue
         if paper.bibcode in CO_FIRST_AUTHOR_INDEX:
             # The co-first override re-derives its institutes on every run.
             targets.append(paper)
@@ -1536,20 +1516,14 @@ def main():
           f"manual: {collab_sources.get('manual', 0)}); "
           f"{collab_total} institute row(s).")
 
-    aliases, new_aliases = _rebuild_paper_aliases(cursor, own_papers)
-    conn.commit()
-    if new_aliases:
-        print(f"Recorded {new_aliases} arXiv-to-published alias(es) for papers "
-              f"still held in both forms.")
-
-    moved, dropped, orphans = _reconcile_cited_bibcodes(cursor, own_papers, aliases)
+    moved, dropped, orphans = _reconcile_cited_bibcodes(cursor, own_papers)
     if moved or dropped:
         conn.commit()
         print(f"Reconciled retired library entries: {moved} citation row(s) moved "
               f"to the published bibcode, {dropped} duplicate row(s) dropped.")
     if orphans:
         print(f"{len(orphans)} cited paper(s) are not in the library and have no "
-              f"recorded alias: {', '.join(sorted(orphans))}")
+              f"published match: {', '.join(sorted(orphans))}")
 
     # ==========================================
     # 2. Query the citing papers
@@ -1589,7 +1563,7 @@ def main():
 
         if paper.bibcode in references:
             new_records, replaced_records = _record_citation_pairs(
-                paper, own_papers, cursor, aliases, references=references[paper.bibcode])
+                paper, own_papers, cursor, references=references[paper.bibcode])
         else:
             # Pairs are already recorded; only their dates can have moved.
             _refresh_citation_dates(paper, cursor)
@@ -1639,11 +1613,14 @@ def main():
         cursor, valid_citing_bibcodes, set(own_papers))
     stale_manual_affiliations = _prune_stale_manual_affiliations(
         cursor, valid_citing_bibcodes, set(own_papers))
+    stale_citations = _prune_stale_citation_records(cursor, valid_citing_bibcodes)
     conn.commit()
     if stale_affiliations:
         print(f"Removed {stale_affiliations} stale affiliation record(s).")
     if stale_manual_affiliations:
         print(f"Removed {stale_manual_affiliations} stale manual affiliation record(s).")
+    if stale_citations:
+        print(f"Removed {stale_citations} stale citation record(s).")
 
     # ==========================================
     # 4. Rebuild aggregate tables

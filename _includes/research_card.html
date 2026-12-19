@@ -1,38 +1,53 @@
-<div class="md-card research-card shadow">
-    <div class="title">
-        <h2>{{ include.card.title }}</h2>
-    </div>
-    <div class="content">
-        {% if include.card.lead %}
-        <p class="research-lead">{{ include.card.lead }}</p>
-        {% endif %}
-        <ol class="research-entries">
-            {% for entry in include.card.entries %}
-            {% assign is_preprint = false %}
-            {% if entry.status == 'preprint' %}{% assign is_preprint = true %}{% endif %}
-            {% assign show_free = false %}
-            {% if entry.free_copy and entry.arxiv %}{% assign show_free = true %}{% endif %}
-            <li class="research-entry"{% if entry.marker %} data-marker="{{ entry.marker }}"{% endif %}>
-                <div class="entry-head">
-                    <h3>{{ entry.title }}</h3>
-                    <span class="entry-source">
-                        {% if is_preprint %}
-                        <a class="entry-venue is-preprint" href="https://arxiv.org/abs/{{ entry.arxiv }}">arXiv:{{ entry.arxiv }}</a>
-                        {% elsif entry.doi %}
-                        <a class="entry-venue" href="{{ entry.doi }}">{{ entry.cite }}</a>
-                        {% unless show_free %}{% if entry.arxiv %}<span class="entry-arxiv">arXiv:{{ entry.arxiv }}</span>{% endif %}{% endunless %}
-                        {% endif %}
-                    </span>
+{% assign card_image = include.card.image %}
+<div class="research-row{% if card_image %} has-figure{% endif %}">
+    <div class="md-card research-card shadow">
+        <div class="research-head">
+            <div class="research-head-text">
+                <div class="title">
+                    <h2>{{ include.card.title }}</h2>
                 </div>
-                <p class="entry-text">{{ entry.text }}</p>
-                {% if show_free or entry.code %}
-                <p class="entry-links">{% if show_free %}<a class="entry-link" href="https://arxiv.org/abs/{{ entry.arxiv }}">arXiv:{{ entry.arxiv }}</a>{% endif %}{% if entry.code %}<a class="entry-link" href="{{ entry.code }}">Code</a>{% endif %}</p>
+                {% if include.card.lead %}
+                <p class="research-lead">{{ include.card.lead }}</p>
                 {% endif %}
-                {% if entry.adopted %}
-                <p class="entry-adopted">Adopted by {% for user in entry.adopted %}<a href="{{ user.url }}">{{ user.name }}</a>{% unless forloop.last %} &middot; {% endunless %}{% endfor %}</p>
-                {% endif %}
-            </li>
-            {% endfor %}
-        </ol>
+            </div>
+        </div>
+        <div class="content">
+            <ol class="research-entries">
+                {% for entry in include.card.entries %}
+                {% assign is_preprint = false %}
+                {% if entry.status == 'preprint' %}{% assign is_preprint = true %}{% endif %}
+                {% assign show_free = false %}
+                {% if entry.free_copy and entry.arxiv %}{% assign show_free = true %}{% endif %}
+                <li class="research-entry"{% if entry.marker %} data-marker="{{ entry.marker }}"{% endif %}>
+                    <div class="entry-head">
+                        <h3>{{ entry.title }}</h3>
+                        <span class="entry-source">
+                            {% if is_preprint %}
+                            <a class="entry-venue is-preprint" href="https://arxiv.org/abs/{{ entry.arxiv }}">arXiv:{{ entry.arxiv }}</a>
+                            {% elsif entry.doi %}
+                            <a class="entry-venue" href="{{ entry.doi }}">{{ entry.cite }}</a>
+                            {% unless show_free %}{% if entry.arxiv %}<span class="entry-arxiv">arXiv:{{ entry.arxiv }}</span>{% endif %}{% endunless %}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <p class="entry-text">{{ entry.text }}</p>
+                    {% if show_free or entry.code %}
+                    <p class="entry-links">{% if show_free %}<a class="entry-link" href="https://arxiv.org/abs/{{ entry.arxiv }}">arXiv:{{ entry.arxiv }}</a>{% endif %}{% if entry.code %}<a class="entry-link" href="{{ entry.code }}">Code</a>{% endif %}</p>
+                    {% endif %}
+                    {% if entry.adopted %}
+                    <p class="entry-adopted">Adopted by {% for user in entry.adopted %}<a href="{{ user.url }}">{{ user.name }}</a>{% unless forloop.last %} &middot; {% endunless %}{% endfor %}</p>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
     </div>
+    {% if card_image %}
+    <figure class="research-figure">
+        <a class="research-figure-link" href="{{ card_image | relative_url }}" data-figure-full="{{ card_image | relative_url }}" target="_blank" rel="noopener">
+            <img src="{{ card_image | relative_url }}" alt="{{ include.card.image_alt | default: include.card.title }}" loading="lazy" decoding="async">
+        </a>
+        {% if include.card.image_caption %}<figcaption>{{ include.card.image_caption }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
 </div>

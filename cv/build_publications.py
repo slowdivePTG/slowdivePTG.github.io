@@ -43,7 +43,7 @@ LEAD_AUTHORS = 3
 # Fill these in once such entries join the library; each renders as its own
 # group, in the order below.
 STUDENT_LED_PAPERS = set()
-INVITED_REVIEWS = set()
+INVITED_REVIEWS = {'2026arXiv261224714B'}
 
 # Rendering order and the heading each group uses, plain and when truncated.
 GROUPS = [
@@ -135,14 +135,20 @@ def join_names(names, truncated):
     return r'%s, \& %s.' % (', '.join(names[:-1]), names[-1])
 
 
-def author_line(doc, index, cofirst):
+def author_line(doc, index, cofirst, kind):
     """Author string for one entry.
 
-    A paper I lead opens with me and two co-authors. On a co-first paper the
-    partner leads the line and I follow. Any other paper is written as its first
-    author plus "et al."; my position there is not worth spelling out.
+    An invited review lists every author. A paper I lead opens with me and two
+    co-authors. On a co-first paper the partner leads the line and I follow.
+    Any other paper is written as its first author plus "et al."; my position
+    there is not worth spelling out.
     """
     authors = doc.author
+
+    if kind == 'review':
+        names = [r'\Cliu' if position == index else format_author(name)
+                 for position, name in enumerate(authors)]
+        return join_names(names, False)
 
     if index is None:
         return join_names([format_author(authors[0])], True)
@@ -216,12 +222,13 @@ def collect(docs=None):
     for doc in docs:
         index = my_index(doc)
         cofirst = doc.bibcode in CO_FIRST_AUTHOR_INDEX
+        kind = classify(doc, index)
         records.append({
             'bibcode': doc.bibcode,
             'title': doc.title[0],
-            'authors': author_line(doc, index, cofirst),
+            'authors': author_line(doc, index, cofirst, kind),
             'my_index': index,
-            'kind': classify(doc, index),
+            'kind': kind,
             'journal': journal_line(doc),
             'link': link_for(doc),
             'pubdate': doc.pubdate.isoformat() if hasattr(doc.pubdate, 'isoformat') else doc.pubdate,

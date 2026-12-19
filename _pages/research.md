@@ -22,3 +22,33 @@ cards:     false
     {% include citation_globe.html map_id="citations" title="Citation Point Cloud" data_path="/assets/data/citing_land_matrix.json" %}
   </div>
 </div>
+
+<dialog class="figure-dialog" id="figure-dialog">
+    <button type="button" class="figure-dialog-close" aria-label="Close">&#215;</button>
+    <img alt="">
+</dialog>
+
+<script>
+(function () {
+    var dialog = document.getElementById('figure-dialog');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+
+    var full = dialog.querySelector('img');
+    var close = dialog.querySelector('.figure-dialog-close');
+
+    document.querySelectorAll('.research-figure-link').forEach(function (link) {
+        link.addEventListener('click', function (event) {
+            event.preventDefault();
+            var thumb = link.querySelector('img');
+            full.src = link.getAttribute('data-figure-full') || link.href;
+            full.alt = thumb ? thumb.alt : '';
+            dialog.showModal();
+        });
+    });
+
+    close.addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) dialog.close();
+    });
+})();
+</script>

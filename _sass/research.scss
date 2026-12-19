@@ -1,3 +1,176 @@
+// --- Card and schematic as one row ---------------------------------------
+// The card keeps the 800px column; the schematic sits in the page gutter beside
+// it and sticks while the card scrolls, so it stays in view for the whole card.
+
+.research-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 800px) minmax(0, 1fr);
+    column-gap: 2.4rem;
+    align-items: start;
+    margin: 0 0 5rem;
+}
+
+.research-row .md-card.research-card {
+    grid-column: 2;
+    width: 100%;
+    max-width: 800px;
+    margin: 0;
+}
+
+// The schematic sits on a light plate in both themes: generated diagrams are
+// drawn on white, and a white box on the dark background reads as a panel
+// rather than as a hole punched in the card.
+.research-figure {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 1rem;
+    background: #ffffff;
+    border: 1px solid var(--color-card-border);
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+
+    // The 4:3 box lives on the image, not on the plate, so a caption can
+    // extend the plate without being squeezed by the aspect ratio.
+    img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: contain;
+        border-radius: 4px;
+    }
+
+    // main.scss puts captions in the margin beside a figure; inside a card
+    // the caption belongs under the plate, in normal flow.
+    figcaption {
+        position: static;
+        inset: auto;
+        width: auto;
+        max-width: none;
+        margin: 0.7rem 0 0;
+        font-family: 'Open Sans', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+        font-size: 1.1rem;
+        font-style: normal;
+        line-height: 1.5;
+        color: #6c6f85;
+        text-align: center;
+
+        &::before {
+            display: none;
+        }
+    }
+}
+
+// Marker for a card that has no schematic yet: it occupies exactly the space the
+// figure will take. The include does not emit it at the moment; the rules stay
+// for when cards without images should show the slot again.
+.research-figure--slot {
+    aspect-ratio: 4 / 3;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px dashed var(--color-hr);
+    box-shadow: none;
+
+    span {
+        font-family: 'Open Sans', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+        font-size: 1.1rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--color-text-subtle);
+        opacity: 0.7;
+    }
+}
+
+
+.research-row .research-figure {
+    grid-column: 3;
+    width: clamp(15rem, 12vw, 19rem);
+    margin: 4rem 0 0; // lines the plate up with the card's content
+}
+
+// The whole plate is a zoom target: hover makes the diagram swell slightly, a
+// click opens it full size in the dialog below.
+.research-figure-link {
+    display: block;
+    overflow: hidden;
+    border-radius: 4px;
+    cursor: zoom-in;
+}
+
+.research-figure-link img {
+    transition: transform 0.35s ease;
+}
+
+.research-figure-link:hover img,
+.research-figure-link:focus-visible img {
+    transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .research-figure-link img {
+        transition: none;
+    }
+}
+
+// Full-size view of a schematic.
+.figure-dialog {
+    max-width: 92vw;
+    max-height: 92vh;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible; // the close button sits just outside the plate
+
+    &::backdrop {
+        background: rgba(17, 17, 27, 0.72);
+    }
+
+    img {
+        display: block;
+        max-width: 92vw;
+        max-height: 86vh;
+        border-radius: 8px;
+        background: #ffffff;
+    }
+}
+
+.figure-dialog-close {
+    position: absolute;
+    top: -3.4rem;
+    right: 0;
+    width: 2.8rem;
+    height: 2.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.figure-dialog-close:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+// Wide screens only: the gutter is what makes the sticky rail possible.
+@media (min-width: 1200px) {
+    .research-row .research-figure {
+        position: sticky;
+        top: 10rem;
+    }
+}
+
+@media print {
+    .research-row .research-figure {
+        position: static;
+        width: 60%;
+        margin: 1rem 0 0;
+    }
+}
+
 // Research page (/research).
 //
 // Content comes from _data/research.yml through _includes/research_card.html.
@@ -8,8 +181,11 @@
 // right padding centre the text block in the card; the finding numerals hang in
 // the left margin.
 
-.md-card.research-card {
-    --card-inset: 5.6rem; // distance from the card edge to the text column
+.research-row {
+    --card-inset: 5.6rem;
+}
+
+.md-card.research-card { // distance from the card edge to the text column
 
     // The site's .md-card is content-box, which puts the visible card wider than
     // the section rules above it. Border-box keeps every 800px block aligned.
@@ -24,6 +200,17 @@
 
     .content {
         margin-left: 0;
+    }
+
+    // Head row: heading and lead on the left, the card's schematic on the right.
+    // The figure column exists only when the card has one, so a card without an
+    // image keeps the full text width instead of leaving a hole.
+    .research-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        column-gap: 3rem;
+        row-gap: 1.6rem;
+        align-items: start;
     }
 
     .research-lead {
@@ -191,6 +378,67 @@
     }
 }
 
+// Below the wide breakpoint there is no gutter to sit in: the row collapses to
+// one column and the schematic becomes the card's lead image.
+
+@media (max-width: 1199px) {
+    // Below the gutter breakpoint the row itself is the card: the schematic
+    // becomes a header image inside the same panel instead of a box floating
+    // above it, and the card inside loses its own chrome.
+    .research-row {
+        display: flex;
+        flex-direction: column;
+        width: 80%;
+        max-width: 800px;
+        margin: 0 auto 5rem;
+        background: var(--color-card-bg);
+        border: 1px solid var(--color-card-border);
+        border-radius: 12px;
+        box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.08), 0 6px 20px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    .research-row .md-card.research-card {
+        grid-column: auto;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+
+        &:hover {
+            transform: none;
+        }
+    }
+
+    .research-row.has-figure .md-card.research-card {
+        padding-top: 2rem;
+    }
+
+    .research-row .research-figure {
+        grid-column: auto;
+        order: -1;
+        width: 100%;
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 3.2rem var(--card-inset) 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    // Inside the card the placeholder is a short bar: a full 4:3 box would push
+    // the heading below the fold before any copy is read.
+    .research-row .research-figure--slot {
+        height: 12rem;
+        aspect-ratio: auto;
+        padding: 0;
+        border: 1px dashed var(--color-hr);
+        border-radius: 8px;
+    }
+}
+
 // --- Narrow screens -------------------------------------------------------
 // The margin is too thin for hanging marginalia, so the icon and the numerals
 // step out and the text column keeps an even inset on both sides.
@@ -216,6 +464,7 @@
         .entry-source {
             width: 100%;
         }
+
     }
 }
 
